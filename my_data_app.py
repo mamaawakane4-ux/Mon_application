@@ -204,7 +204,7 @@ elif Choices == 'Download scraped data':
     # Données des bulletins climatologiques (extraites des PDF, lues dans la base SQL)
     bulletins = lire_table('bulletins')
     load_(bulletins, 'Bulletins data', '5')
-    st.download_button('Download Bulletins data (csv)', bulletins.to_csv(index=False)
+    st.download_button('Download Bulletins data (csv)', bulletins.to_csv(index=False))
 
 
 #  OPTION 3 : DASHBOARD DES DONNÉES NETTOYÉES 
