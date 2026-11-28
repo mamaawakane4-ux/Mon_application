@@ -182,7 +182,7 @@ if Choices == 'Scrape data using beautifulSoup':
         afficher(scrape_livres(Pages))
 
 
-#  OPTION 2 : TÉLÉCHARGER LES DONNÉES BRUTES (WEB SCRAPER) 
+#  OPTION 2 : TÉLÉCHARGER LES DONNÉES BRUTES (WEB SCRAPER ET PDF) 
 elif Choices == 'Download scraped data':
     # Données brutes issues du scraping no-code Web Scraper (non nettoyées)
     brut_motos = pd.read_excel('data/dakar-auto-com_brut.xlsx')
@@ -201,6 +201,11 @@ elif Choices == 'Download scraped data':
     with open('data/gaaraas-com.xlsx', 'rb') as fichier:
         st.download_button('Download Vehicles data (xlsx)', fichier.read(), file_name='gaaraas-com.xlsx')
 
+    # Données des bulletins climatologiques (extraites des PDF, lues dans la base SQL)
+    bulletins = lire_table('bulletins')
+    load_(bulletins, 'Bulletins data', '5')
+    st.download_button('Download Bulletins data (csv)', bulletins.to_csv(index=False)
+
 
 #  OPTION 3 : DASHBOARD DES DONNÉES NETTOYÉES 
 elif Choices == 'Dashbord of the data':
@@ -210,83 +215,102 @@ elif Choices == 'Dashbord of the data':
     voitures = lire_table('voitures')
     bulletins = lire_table('bulletins')
 
-    col1, col2 = st.columns(2)
+    st.markdown("""
+    <style>
+    div.stButton {text-align:center}
+    </style>""", unsafe_allow_html=True)
 
-    # Graphique 1 : top 5 des marques de motos
-    with col1:
-        fig1, ax1 = plt.subplots()
-        top_marques = motos['marque'].value_counts().head(5)
-        sns.barplot(x=top_marques.index, y=top_marques.values, ax=ax1, color='darkseagreen')
-        ax1.set_title('Top 5 des marques de motos')
-        ax1.set_xlabel('marque')
-        ax1.set_ylabel("nombre d'annonces")
-        st.pyplot(fig1)
+    # ---------- Dashboard des motos (cliquer sur le bouton pour voir les graphiques) ----------
+    if st.button('Motocycle dashboard', key='6'):
+        col1, col2 = st.columns(2)
 
-    # Graphique 2 : variation du prix des motos suivant les années
-    with col2:
-        fig2, ax2 = plt.subplots()
-        sns.lineplot(data=motos, x='annee', y='prix', ax=ax2, color='darkseagreen')
-        ax2.set_title('Variation du prix des motos suivant les années')
-        st.pyplot(fig2)
+        # Graphique 1 : top 5 des marques de motos
+        with col1:
+            fig1, ax1 = plt.subplots()
+            top_marques = motos['marque'].value_counts().head(5)
+            sns.barplot(x=top_marques.index, y=top_marques.values, ax=ax1, color='darkseagreen')
+            ax1.set_title('Top 5 des marques de motos')
+            ax1.set_xlabel('marque')
+            ax1.set_ylabel("nombre d'annonces")
+            st.pyplot(fig1)
 
-    # Graphique 3 : répartition des prix des livres
-    with col1:
-        fig3, ax3 = plt.subplots()
-        sns.histplot(livres['prix'], ax=ax3, color='lightblue')
-        ax3.set_title('Répartition des prix des livres (£)')
-        ax3.set_xlabel('prix')
-        st.pyplot(fig3)
+        # Graphique 2 : variation du prix des motos suivant les années
+        with col2:
+            fig2, ax2 = plt.subplots()
+            sns.lineplot(data=motos, x='annee', y='prix', ax=ax2, color='darkseagreen')
+            ax2.set_title('Variation du prix des motos suivant les années')
+            st.pyplot(fig2)
 
-    # Graphique 4 : top 5 des quantités en stock des livres
-    with col2:
-        fig4, ax4 = plt.subplots()
-        top_stock = livres['number_product'].value_counts().head(5)
-        sns.barplot(x=top_stock.index.astype(str), y=top_stock.values, ax=ax4, color='lightblue')
-        ax4.set_title('Top 5 des quantités en stock des livres')
-        ax4.set_xlabel('quantité en stock')
-        ax4.set_ylabel('nombre de livres')
-        st.pyplot(fig4)
+    # ---------- Dashboard des livres ----------
+    if st.button('Books dashboard', key='7'):
+        col1, col2 = st.columns(2)
 
-    # Graphique 5 : voitures selon le carburant
-    with col1:
-        fig5, ax5 = plt.subplots()
-        carburant = voitures['carburant'].value_counts()
-        sns.barplot(x=carburant.index, y=carburant.values, ax=ax5, color='tan')
-        ax5.set_title('Voitures selon le carburant')
-        ax5.set_xlabel('carburant')
-        ax5.set_ylabel("nombre d'annonces")
-        st.pyplot(fig5)
+        # Graphique 3 : répartition des prix des livres
+        with col1:
+            fig3, ax3 = plt.subplots()
+            sns.histplot(livres['prix'], ax=ax3, color='lightblue')
+            ax3.set_title('Répartition des prix des livres (£)')
+            ax3.set_xlabel('prix')
+            st.pyplot(fig3)
 
-    # Graphique 6 : top 5 des carrosseries de voitures
-    with col2:
-        fig6, ax6 = plt.subplots()
-        carrosserie = voitures['carrosserie'].value_counts().head(5)
-        sns.barplot(x=carrosserie.index, y=carrosserie.values, ax=ax6, color='tan')
-        ax6.set_title('Top 5 des carrosseries de voitures')
-        ax6.set_xlabel('carrosserie')
-        ax6.set_ylabel("nombre d'annonces")
-        st.pyplot(fig6)
+        # Graphique 4 : top 5 des quantités en stock des livres
+        with col2:
+            fig4, ax4 = plt.subplots()
+            top_stock = livres['number_product'].value_counts().head(5)
+            sns.barplot(x=top_stock.index.astype(str), y=top_stock.values, ax=ax4, color='lightblue')
+            ax4.set_title('Top 5 des quantités en stock des livres')
+            ax4.set_xlabel('quantité en stock')
+            ax4.set_ylabel('nombre de livres')
+            st.pyplot(fig4)
 
-    # Graphique 7 : température maximale moyenne par mois (bulletins climatologiques)
-    with col1:
-        fig7, ax7 = plt.subplots()
-        ordre_mois = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'novembre', 'decembre']
-        sns.barplot(data=bulletins, x='mois', y='tmax_maxmax', order=ordre_mois, ax=ax7, color='salmon')
-        ax7.set_title('Température maximale moyenne par mois')
-        ax7.set_xlabel('mois')
-        ax7.set_ylabel('tmax_maxmax (°C)')
-        plt.setp(ax7.get_xticklabels(), rotation=45)
-        st.pyplot(fig7)
+    # ---------- Dashboard des voitures ----------
+    if st.button('Vehicles dashboard', key='8'):
+        col1, col2 = st.columns(2)
 
-    # Graphique 8 : top 5 des stations les plus chaudes (température maximale moyenne)
-    with col2:
-        fig8, ax8 = plt.subplots()
-        top_stations = bulletins.groupby('station')['tmax_maxmax'].mean().sort_values(ascending=False).head(5)
-        sns.barplot(x=top_stations.index, y=top_stations.values, ax=ax8, color='salmon')
-        ax8.set_title('Top 5 des stations les plus chaudes')
-        ax8.set_xlabel('station')
-        ax8.set_ylabel('tmax_maxmax moyenne (°C)')
-        st.pyplot(fig8)
+        # Graphique 5 : voitures selon le carburant
+        with col1:
+            fig5, ax5 = plt.subplots()
+            carburant = voitures['carburant'].value_counts()
+            sns.barplot(x=carburant.index, y=carburant.values, ax=ax5, color='tan')
+            ax5.set_title('Voitures selon le carburant')
+            ax5.set_xlabel('carburant')
+            ax5.set_ylabel("nombre d'annonces")
+            st.pyplot(fig5)
+
+        # Graphique 6 : top 5 des carrosseries de voitures
+        with col2:
+            fig6, ax6 = plt.subplots()
+            carrosserie = voitures['carrosserie'].value_counts().head(5)
+            sns.barplot(x=carrosserie.index, y=carrosserie.values, ax=ax6, color='tan')
+            ax6.set_title('Top 5 des carrosseries de voitures')
+            ax6.set_xlabel('carrosserie')
+            ax6.set_ylabel("nombre d'annonces")
+            st.pyplot(fig6)
+
+    #  Dashboard des bulletins climatologiques 
+    if st.button('Bulletins dashboard', key='9'):
+        col1, col2 = st.columns(2)
+
+        # Graphique 7 : température maximale moyenne par mois
+        with col1:
+            fig7, ax7 = plt.subplots()
+            ordre_mois = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'novembre', 'decembre']
+            sns.barplot(data=bulletins, x='mois', y='tmax_maxmax', order=ordre_mois, ax=ax7, color='salmon')
+            ax7.set_title('Température maximale moyenne par mois')
+            ax7.set_xlabel('mois')
+            ax7.set_ylabel('tmax_maxmax (°C)')
+            plt.setp(ax7.get_xticklabels(), rotation=45)
+            st.pyplot(fig7)
+
+        # Graphique 8 : top 5 des stations les plus chaudes
+        with col2:
+            fig8, ax8 = plt.subplots()
+            top_stations = bulletins.groupby('station')['tmax_maxmax'].mean().sort_values(ascending=False).head(5)
+            sns.barplot(x=top_stations.index, y=top_stations.values, ax=ax8, color='salmon')
+            ax8.set_title('Top 5 des stations les plus chaudes')
+            ax8.set_xlabel('station')
+            ax8.set_ylabel('tmax_maxmax moyenne (°C)')
+            st.pyplot(fig8)
 
 
 # OPTION 4 : FORMULAIRES D'ÉVALUATION 
